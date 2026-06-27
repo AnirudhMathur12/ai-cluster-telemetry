@@ -1,0 +1,26 @@
+receivers:
+  filelog:
+    include:
+      - /var/log/cluster.log
+    start_at: end
+    operators:
+      - type: json_parser
+        timestamp:
+          parse_from: attributes.time
+          layout: "%Y-%m-%dT%H:%M:%S.%LZ"
+
+exporters:
+  debug:
+    verbosity: detailed
+  otlphttp:
+    endpoint: "http://host.docker.internal:8080"
+    encoding: json
+    compression: none
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    logs:
+      receivers: [filelog]
+      exporters: [debug, otlphttp]
